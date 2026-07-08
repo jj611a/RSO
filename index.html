@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rider Shift Organizer</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Loading Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <svg class="splash-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#splash-grad)" />
+        <path d="M2 17L12 22L22 17" stroke="url(#splash-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M2 12L12 17L22 12" stroke="url(#splash-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <defs>
+          <linearGradient id="splash-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#38bdf8" />
+            <stop offset="1" stop-color="#818cf8" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <h2>RiderShift</h2>
+      <p id="splash-status">Loading application data...</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <div class="app-container">
+
+    
+    <!-- Top Action Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#grad)" />
+          <path d="M2 17L12 22L22 17" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M2 12L12 17L22 12" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <defs>
+            <linearGradient id="grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#38bdf8" />
+              <stop offset="1" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="brand-text">
+          <h1>RiderShift</h1>
+          <span id="current-filename">No file loaded</span>
+        </div>
+      </div>
+
+      <div class="controls-wrapper">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Search Rider Name or ID...">
+        </div>
+
+        <div class="company-select-wrapper">
+          <select id="company-filter" class="select-field">
+            <option value="all">All Companies</option>
+          </select>
+        </div>
+
+        <button id="import-btn" class="btn primary-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          Import CSV
+        </button>
+
+        <div class="settings-toggle">
+          <label class="switch">
+            <input type="checkbox" id="time-format-checkbox">
+            <span class="slider round"></span>
+          </label>
+          <span class="settings-label">12-Hour format</span>
+        </div>
+
+        <button id="about-btn" class="btn text-btn" style="color: var(--color-primary); padding: 0.5rem 1rem; font-weight: 600; border: 1px solid var(--border-color); border-radius: 8px;">
+          About App
+        </button>
+      </div>
+    </header>
+
+
+
+    <div class="main-layout">
+      <!-- Sidebar / List Area -->
+      <aside class="sidebar">
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All Riders (<span id="count-all">0</span>)</button>
+
+          <button class="filter-tab" data-filter="no-shifts">Unscheduled (<span id="count-no-shifts">0</span>)</button>
+        </div>
+
+        <div id="riders-list" class="riders-list">
+          <div class="empty-state">
+            <p>Import a CSV file to begin organizing shifts.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Viewer Area -->
+      <main class="content-view">
+        <div id="no-selection" class="details-placeholder">
+          <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <h2>No Rider Selected</h2>
+          <p>Click on a rider card to display shift details and analyze schedule timelines.</p>
+        </div>
+
+        <div id="rider-details" class="rider-details hidden">
+          <!-- Rider Info Card Header -->
+          <div class="rider-info-header">
+            <div class="profile-avatar">
+              <span id="profile-initials">R</span>
+            </div>
+            <div class="profile-meta">
+              <div class="profile-row">
+                <h2 id="detail-rider-name">Rider Name</h2>
+                <button class="copy-badge-btn" id="copy-name-btn" title="Copy Name">Copy Name</button>
+              </div>
+              <div class="profile-row">
+                <span class="rider-id-label">ID:</span>
+                <code id="detail-rider-id">0000000</code>
+                <button class="copy-badge-btn" id="copy-id-btn" title="Copy ID">Copy ID</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Metrics / Stats Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Total Shifts</span>
+              <span class="metric-value" id="metric-total-shifts">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Scheduled Hours</span>
+              <span class="metric-value" id="metric-total-hours">0h 00m</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Attendance Status</span>
+              <span class="metric-value" id="metric-attendance-rate">0% Show</span>
+            </div>
+          </div>
+
+          <!-- Shifts Calendar List -->
+          <div class="shifts-timeline-section">
+            <h3>Shift Timeline & Schedule</h3>
+            <div id="shifts-container" class="shifts-container">
+              <!-- Chronological shift items will go here -->
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+  <!-- About App Modal Overlay -->
+  <div id="about-modal" class="about-modal hidden" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(11, 15, 25, 0.85); backdrop-filter: blur(8px); z-index: 10000; display: flex; justify-content: center; align-items: center;">
+    <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; width: 420px; max-width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 1.25rem;">
+      <h3 style="font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">About RiderShift</h3>
+      
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; text-align: left; padding: 1rem; background-color: rgba(255, 255, 255, 0.02); border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05);">
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Application Name: <strong style="color: var(--text-main);">RiderShift Organizer</strong></p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Current Version: <strong style="color: var(--text-main);" id="about-app-version">0.0.2</strong></p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Developer: <strong style="color: var(--text-main);">Abdulrahman Muhammed</strong></p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Company: <strong style="color: var(--text-main);">Hazeem Alraad (Fullship Kirkuk)</strong></p>
+      </div>
+
+      <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+        RiderShift is designed to parse, visualize, and organize rider attendance logs and shift schedules efficiently from CSV datasets.
+      </p>
+
+      <button id="close-about-btn" class="btn primary-btn" style="width: 100%; padding: 0.6rem 0; font-weight: 600; border-radius: 8px;">Close</button>
+    </div>
+  </div>
+
+
+
+  <!-- Update Available Banner Dialog -->
+  <div id="update-alert-banner" class="update-banner hidden">
+    <div class="update-banner-content">
+      <div class="update-banner-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+      </div>
+      <div class="update-banner-text">
+        <h4>New Update Available!</h4>
+        <p id="update-banner-desc">Version 0.2.0 is ready to be downloaded.</p>
+      </div>
+      <div class="update-banner-actions">
+        <button id="update-banner-download-btn" class="btn primary-btn">Download</button>
+        <button id="update-banner-install-btn" class="btn success-btn hidden">Install & Restart</button>
+        <button id="update-banner-close-btn" class="btn text-btn">Remind Later</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Welcome Update Banner Dialog -->
+  <div id="welcome-modal" class="about-modal hidden" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(11, 15, 25, 0.85); backdrop-filter: blur(8px); z-index: 10001; display: flex; justify-content: center; align-items: center;">
+    <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; padding: 2.25rem 2rem; width: 440px; max-width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; gap: 1.25rem; align-items: center;">
+      <div style="width: 60px; height: 60px; background-color: rgba(16, 185, 129, 0.1); border: 1px solid var(--color-success); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-bottom: 0.25rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2.5" style="width: 32px; height: 32px;">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin: 0;">Update Successful!</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+        Welcome to RiderShift version <strong id="welcome-version-tag" style="color: var(--color-primary);">0.0.0</strong>. The update has been applied successfully.
+      </p>
+      <button id="close-welcome-btn" class="btn primary-btn" style="width: 100%; padding: 0.65rem 0; font-weight: 600; border-radius: 8px; background-color: var(--color-success); border-color: var(--color-success); margin-top: 0.5rem;">Great, Thanks!</button>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
+
+

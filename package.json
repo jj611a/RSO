@@ -1,0 +1,50 @@
+{
+  "name": "rider-shift-organizer",
+  "version": "0.0.2",
+  "description": "Visualize and organize rider shifts from CSV data with archiving capabilities",
+
+  "main": "main.js",
+  "author": "Antigravity",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.ridershift.organizer",
+    "productName": "RiderShift",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jj611a",
+        "repo": "RSO",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "style.css"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  }
+}
